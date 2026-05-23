@@ -1,0 +1,1 @@
+# Kru-pai-games-math-choos-prime-1-100
