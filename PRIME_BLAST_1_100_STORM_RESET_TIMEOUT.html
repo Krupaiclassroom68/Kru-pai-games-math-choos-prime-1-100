@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Prime Blast 1-100 PRO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Trebuchet MS','Noto Sans Thai',sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#030615;color:white}
+body{background:radial-gradient(circle at top,#273cb8 0%,#090d1c 48%,#000 100%)}
+.stars{position:absolute;inset:0;overflow:hidden;z-index:0}
+.star{position:absolute;width:3px;height:3px;background:white;border-radius:50%;animation:twinkle 3s infinite;opacity:.55}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.4)}}
+.orb-bg{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+radial-gradient(circle at 20% 20%,rgba(0,255,255,.22),transparent 18%),
+radial-gradient(circle at 80% 30%,rgba(255,0,180,.18),transparent 20%),
+radial-gradient(circle at 50% 85%,rgba(255,220,0,.13),transparent 22%)}
+.screen{position:absolute;inset:0;z-index:5}
+#startScreen{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px;text-align:center}
+.logo{font-size:clamp(42px,7vw,92px);font-weight:900;color:#ffe600;text-shadow:0 0 15px #ffe600,0 0 35px orange,0 0 70px #ff00aa;margin-bottom:18px;letter-spacing:1px}
+.subtitle{font-size:clamp(18px,2vw,30px);line-height:1.65;max-width:930px;color:#d8f7ff;margin-bottom:22px;background:rgba(0,0,0,.28);border:1px solid rgba(0,255,255,.28);border-radius:26px;padding:18px 24px;box-shadow:0 0 28px rgba(0,255,255,.12)}
+.highlight{color:#00ffe5;font-weight:bold}
+.nameInput{width:min(440px,90%);padding:18px;border:3px solid rgba(255,230,0,.75);border-radius:20px;font-size:25px;text-align:center;outline:none;margin-bottom:22px;background:white;color:#111;box-shadow:0 0 25px rgba(255,230,0,.25)}
+.startBtn,.restartBtn{padding:18px 56px;border:none;border-radius:22px;font-size:30px;font-weight:900;cursor:pointer;color:white;background:linear-gradient(45deg,#ff00aa,#4b00ff);box-shadow:0 0 20px #ff00aa,0 0 42px #6a00ff;transition:.18s;letter-spacing:.5px}
+.startBtn:hover,.restartBtn:hover{transform:scale(1.06)}
+.smallNote{margin-top:14px;color:#bdfcff;font-size:16px;opacity:.85}
+#countdown{display:none;justify-content:center;align-items:center;font-size:22vw;font-weight:900;background:radial-gradient(circle,#1d1245,#000 65%);color:#ffe600;z-index:100;text-shadow:0 0 30px orange,0 0 90px red;animation:pulse .9s infinite}
+@keyframes pulse{0%{transform:scale(.98)}50%{transform:scale(1.1)}100%{transform:scale(.98)}}
+#gameScreen{display:none;z-index:4}
+.topBar{position:absolute;top:0;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:clamp(20px,2.3vw,30px);font-weight:900;z-index:9;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}
+#score{color:#00ffe5;text-shadow:0 0 16px cyan}
+#timer{color:#ffcc00;text-shadow:0 0 16px orange}
+#timer.danger{color:#ff3b3b;animation:timerBeat .32s infinite;text-shadow:0 0 20px red}
+@keyframes timerBeat{50%{transform:scale(1.18)}}
+.roundText{position:absolute;top:78px;width:100%;text-align:center;font-size:clamp(28px,4vw,48px);font-weight:900;text-shadow:0 0 22px cyan;z-index:7}
+.instructionLine{position:absolute;top:135px;width:100%;text-align:center;font-size:clamp(15px,1.7vw,22px);color:#d9fbff;z-index:7;opacity:.9}
+.ballArea{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:18px;width:96%;max-width:1220px;z-index:6}
+.ball{position:relative;width:96px;height:96px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:36px;font-weight:900;cursor:pointer;background:radial-gradient(circle at 30% 25%,#fff,#5dfcff 18%,#006eff 65%,#00185f);color:white;text-shadow:0 2px 5px #000;box-shadow:0 0 22px cyan,0 0 45px rgba(0,255,255,.45),inset 0 0 22px rgba(255,255,255,.85);animation:float 1.45s infinite ease-in-out alternate;transition:.15s;user-select:none;border:2px solid rgba(255,255,255,.45)}
+.ball:nth-child(2n){animation-delay:.18s}.ball:nth-child(3n){animation-delay:.35s}.ball:nth-child(4n){animation-delay:.52s}
+.ball:hover{filter:brightness(1.2);transform:scale(1.08)}
+.ball.correct{background:radial-gradient(circle,#eaffff,#00ff95 35%,#008c45);color:#021;transform:scale(1.18);box-shadow:0 0 35px #00ff95,0 0 75px #00ff95;animation:pop .35s ease-out forwards}
+.ball.correct::after{content:"✓";position:absolute;inset:-12px;display:flex;align-items:center;justify-content:center;font-size:76px;color:white;text-shadow:0 0 18px #00ff95;animation:mark .45s ease-out forwards}
+.ball.wrong{background:radial-gradient(circle,#fff,#ff4d4d 38%,#9f0000);animation:wrongShake .38s;box-shadow:0 0 35px red,0 0 78px rgba(255,0,0,.8)}
+.ball.wrong::after{content:"✕";position:absolute;inset:-12px;display:flex;align-items:center;justify-content:center;font-size:78px;color:#fff;text-shadow:0 0 20px red;animation:mark .5s ease-out forwards}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1.15);opacity:.32;filter:saturate(1.6)}}
+@keyframes mark{0%{opacity:0;transform:scale(.5) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-10px)}80%{transform:translateX(10px)}}
+.feedback{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%) scale(.8);z-index:30;font-size:clamp(42px,7vw,94px);font-weight:1000;letter-spacing:2px;pointer-events:none;opacity:0;text-align:center;text-shadow:0 0 24px currentColor,0 0 55px currentColor}
+.feedback.show{animation:flashText .9s ease-out forwards}
+.feedback.good{color:#00ff95}.feedback.bad{color:#ff3333}.feedback.clear{color:#ffe600}
+@keyframes flashText{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+.shock{position:absolute;inset:0;z-index:25;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.75),transparent 28%)}
+.shock.boom{animation:shockwave .42s ease-out}
+@keyframes shockwave{0%{opacity:0;transform:scale(.3)}35%{opacity:.95}100%{opacity:0;transform:scale(1.35)}}
+.particle{position:absolute;z-index:80;width:10px;height:10px;border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 0 14px currentColor;animation:particle .75s ease-out forwards}
+@keyframes particle{to{transform:translate(var(--x),var(--y)) scale(.1);opacity:0}}
+#stormOverlay{
+display:none;
+position:absolute;
+inset:0;
+z-index:120;
+background:radial-gradient(circle,rgba(255,255,255,.16),rgba(0,0,0,.94) 58%,#000);
+align-items:center;
+justify-content:center;
+flex-direction:column;
+text-align:center;
+overflow:hidden;
+}
+#stormOverlay.active{display:flex}
+.stormVortex{
+width:min(68vw,430px);
+height:min(68vw,430px);
+border-radius:50%;
+border:18px dashed rgba(0,255,255,.85);
+box-shadow:0 0 35px cyan, inset 0 0 45px #ff00cc;
+animation:vortexSpin .55s linear infinite, vortexPulse .75s ease-in-out infinite alternate;
+}
+.stormText{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:clamp(38px,7vw,86px);
+font-weight:1000;
+color:#ffe600;
+text-shadow:0 0 25px orange,0 0 60px red;
+letter-spacing:1px;
+}
+.stormSub{
+margin-top:28px;
+font-size:clamp(20px,3vw,34px);
+color:#dffcff;
+text-shadow:0 0 20px cyan;
+font-weight:900;
+}
+@keyframes vortexSpin{to{transform:rotate(360deg)}}
+@keyframes vortexPulse{from{filter:hue-rotate(0deg) brightness(1)}to{filter:hue-rotate(110deg) brightness(1.6)}}
+
+#gameScreen.resetSpin{animation:wholeSpin .82s ease-in-out}
+@keyframes wholeSpin{
+0%{transform:rotate(0) scale(1);filter:blur(0)}
+45%{transform:rotate(12deg) scale(.92);filter:blur(2px)}
+100%{transform:rotate(720deg) scale(.1);filter:blur(8px);opacity:.15}
+}
+
+#resultScreen{display:none;background:rgba(0,0,0,.94);z-index:40;justify-content:center;align-items:center;flex-direction:column;text-align:center;padding:20px}
+.resultTitle{font-size:clamp(48px,7vw,88px);color:#ffe600;text-shadow:0 0 20px orange,0 0 45px red;margin-bottom:18px;font-weight:1000}
+.playerShow{font-size:clamp(24px,3vw,40px);color:#dffcff;margin-bottom:10px}
+.finalScore{font-size:clamp(78px,10vw,140px);color:#00ffe5;text-shadow:0 0 25px cyan;margin-bottom:14px;font-weight:1000}
+.resultText{font-size:clamp(23px,3vw,34px);line-height:1.65;margin-bottom:26px;max-width:850px}
+@media(max-width:768px){
+body{overflow:hidden}
+.ballArea{top:55%;gap:12px}
+.ball{width:68px;height:68px;font-size:27px}
+.roundText{top:74px}
+.instructionLine{top:118px;padding:0 10px}
+.topBar{padding:12px 14px}
+.subtitle{font-size:17px;padding:16px}
+.logo{font-size:42px}
+.startBtn,.restartBtn{font-size:24px;padding:16px 38px}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="orb-bg"></div>
+<div class="shock" id="shock"></div>
+<div class="feedback" id="feedback"></div>
+
+<div id="startScreen" class="screen">
+  <div class="logo">🚀 PRIME BLAST PRO 🚀</div>
+  <div class="subtitle">
+    เลือกเฉพาะ <span class="highlight">“จำนวนเฉพาะ”</span> ให้ทันภายใน 7 วินาที ⚡<br><br>
+    ✅ กดถูกครบทั้งรอบ = ได้ 1 คะแนน<br>
+    ❌ กดผิดแม้แต่ 1 ตัว = พายุรีเซ็ต กลับไปเริ่ม ROUND 1 ใหม่ทันที<br><br>
+    ทั้งหมด 10 รอบ: 1-10, 11-20, ... 91-100 🌌
+  </div>
+  <input type="text" id="playerName" class="nameInput" placeholder="พิมพ์ชื่อผู้เล่น">
+  <button class="startBtn" onclick="startCountdown()">START GAME</button>
+  <div class="smallNote">แตะปุ่ม Start เพื่อเปิดเสียงเกมบนมือถือ/แท็บเล็ต 🔊</div>
+</div>
+
+<div id="stormOverlay">
+  <div class="stormVortex"></div>
+  <div class="stormText">RESET STORM!</div>
+  <div class="stormSub">ผิดหรือหมดเวลา = เริ่มใหม่ที่ ROUND 1 🌪️</div>
+</div>
+
+<div id="countdown" class="screen"></div>
+
+<div id="gameScreen" class="screen">
+  <div class="topBar">
+    <div id="score">⭐ 0 / 10</div>
+    <div id="timer">⏰ 7</div>
+  </div>
+  <div class="roundText" id="roundText"></div>
+  <div class="instructionLine">กดเฉพาะจำนวนเฉพาะให้ครบ — ถ้าผิดหรือหมดเวลา พายุรีเซ็ตกลับ ROUND 1 ทันที!</div>
+  <div class="ballArea" id="ballArea"></div>
+</div>
+
+<div id="resultScreen" class="screen">
+  <div class="resultTitle">🌟 MISSION COMPLETE 🌟</div>
+  <div class="playerShow" id="playerShow"></div>
+  <div class="finalScore" id="finalScore"></div>
+  <div class="resultText" id="resultText"></div>
+  <button class="restartBtn" onclick="location.reload()">🔄 เล่นอีกครั้ง</button>
+</div>
+
+<script>
+const starsContainer=document.getElementById("stars");
+for(let i=0;i<140;i++){
+  const star=document.createElement("div");
+  star.className="star";
+  star.style.left=Math.random()*100+"%";
+  star.style.top=Math.random()*100+"%";
+  star.style.animationDelay=Math.random()*3+"s";
+  star.style.width=star.style.height=(Math.random()*3+1)+"px";
+  starsContainer.appendChild(star);
+}
+
+let audioCtx;
+function initAudio(){
+  if(!audioCtx){
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  }
+  if(audioCtx.state==="suspended") audioCtx.resume();
+}
+function tone(freq=440,duration=.12,type="sine",gain=.08){
+  if(!audioCtx) return;
+  const osc=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+  g.gain.setValueAtTime(gain,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime+duration);
+}
+function soundClick(){tone(560,.06,"square",.045)}
+function soundCorrect(){tone(740,.07,"triangle",.06);setTimeout(()=>tone(1040,.09,"triangle",.07),70)}
+function soundWrong(){tone(150,.16,"sawtooth",.09);setTimeout(()=>tone(95,.20,"sawtooth",.08),80)}
+function soundClear(){tone(660,.08,"triangle",.06);setTimeout(()=>tone(880,.08,"triangle",.06),85);setTimeout(()=>tone(1180,.16,"triangle",.07),170)}
+function soundFail(){tone(260,.1,"sawtooth",.07);setTimeout(()=>tone(180,.16,"sawtooth",.07),100)}
+function soundStorm(){
+  for(let i=0;i<10;i++){
+    setTimeout(()=>tone(180+i*35,.08,"sawtooth",.055),i*45);
+  }
+  setTimeout(()=>tone(90,.22,"sawtooth",.09),430);
+}
+function soundTick(){tone(420,.05,"square",.04)}
+function soundCountdown(n){tone(260+(6-n)*120,.12,"square",.075)}
+function soundStart(){tone(550,.08,"triangle",.06);setTimeout(()=>tone(900,.12,"triangle",.08),90)}
+
+const rounds=[[1,10],[11,20],[21,30],[31,40],[41,50],[51,60],[61,70],[71,80],[81,90],[91,100]];
+let currentRound=0, score=0, time=7, timerInterval, selectedPrimes=[], wrong=false, playerName="", resetting=false;
+
+function isPrime(num){
+  if(num<2) return false;
+  for(let i=2;i<=Math.sqrt(num);i++) if(num%i===0) return false;
+  return true;
+}
+
+function showFeedback(text,type="good"){
+  const fb=document.getElementById("feedback");
+  fb.className="feedback "+type;
+  fb.textContent=text;
+  void fb.offsetWidth;
+  fb.classList.add("show");
+}
+function shock(){
+  const s=document.getElementById("shock");
+  s.classList.remove("boom");
+  void s.offsetWidth;
+  s.classList.add("boom");
+}
+function particlesFrom(el,color="#00ffe5",count=22){
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  for(let i=0;i<count;i++){
+    const p=document.createElement("div");
+    p.className="particle";
+    p.style.left=cx+"px"; p.style.top=cy+"px";
+    p.style.color=color; p.style.background=color;
+    const angle=Math.random()*Math.PI*2;
+    const dist=60+Math.random()*90;
+    p.style.setProperty("--x",Math.cos(angle)*dist+"px");
+    p.style.setProperty("--y",Math.sin(angle)*dist+"px");
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),800);
+  }
+}
+function screenParticles(color="#ffe600",count=70){
+  for(let i=0;i<count;i++){
+    const p=document.createElement("div");
+    p.className="particle";
+    p.style.left=(50+Math.random()*20-10)+"vw";
+    p.style.top=(45+Math.random()*20-10)+"vh";
+    p.style.color=color; p.style.background=color;
+    const angle=Math.random()*Math.PI*2;
+    const dist=120+Math.random()*220;
+    p.style.setProperty("--x",Math.cos(angle)*dist+"px");
+    p.style.setProperty("--y",Math.sin(angle)*dist+"px");
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),900);
+  }
+}
+
+function startCountdown(){
+  initAudio();
+  playerName=document.getElementById("playerName").value.trim();
+  if(playerName===""){alert("กรุณาพิมพ์ชื่อก่อนเล่น 😆");return;}
+  document.getElementById("startScreen").style.display="none";
+  const countdown=document.getElementById("countdown");
+  countdown.style.display="flex";
+  let count=5;
+  countdown.textContent=count;
+  soundCountdown(count);
+  const interval=setInterval(()=>{
+    count--;
+    if(count>0){
+      countdown.textContent=count;
+      soundCountdown(count);
+    }else{
+      clearInterval(interval);
+      countdown.textContent="GO!";
+      soundStart();
+      setTimeout(()=>{
+        countdown.style.display="none";
+        startGame();
+      },450);
+    }
+  },900);
+}
+
+function startGame(){
+  resetting=false;
+  document.getElementById("gameScreen").style.display="block";
+  loadRound();
+}
+
+function loadRound(){
+  if(currentRound>=rounds.length){endGame();return;}
+  selectedPrimes=[]; wrong=false; time=7;
+  updateTimer();
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    time--;
+    if(time<=3 && time>0) soundTick();
+    updateTimer();
+    if(time<=0){clearInterval(timerInterval);checkRound();}
+  },1000);
+
+  const [start,end]=rounds[currentRound];
+  document.getElementById("roundText").innerHTML=`ROUND ${currentRound+1} : ${start}-${end}`;
+  const area=document.getElementById("ballArea");
+  area.innerHTML="";
+  for(let i=start;i<=end;i++){
+    const ball=document.createElement("div");
+    ball.className="ball";
+    ball.textContent=i;
+    ball.onclick=()=>clickBall(ball,i);
+    area.appendChild(ball);
+  }
+}
+
+function clickBall(ball,num){
+  if(resetting) return;
+  if(ball.classList.contains("correct") || ball.classList.contains("wrong")) return;
+  soundClick();
+  if(isPrime(num)){
+    ball.classList.add("correct");
+    selectedPrimes.push(num);
+    soundCorrect();
+    particlesFrom(ball,"#00ff95",20);
+    const [start,end]=rounds[currentRound];
+    const primes=[];
+    for(let i=start;i<=end;i++) if(isPrime(i)) primes.push(i);
+    if(primes.every(p=>selectedPrimes.includes(p)) && !wrong){
+      showFeedback("PRIME CLEAR!","good");
+      screenParticles("#00ff95",45);
+      soundClear();
+    }
+  }else{
+    wrong=true;
+    resetting=true;
+    ball.classList.add("wrong");
+    soundWrong();
+    shock();
+    particlesFrom(ball,"#ff3333",34);
+    showFeedback("NOT PRIME!","bad");
+    triggerStormReset();
+  }
+}
+
+function triggerStormReset(){
+  clearInterval(timerInterval);
+  soundStorm();
+  const game=document.getElementById("gameScreen");
+  const overlay=document.getElementById("stormOverlay");
+  game.classList.add("resetSpin");
+  overlay.classList.add("active");
+  screenParticles("#ff3333",60);
+  setTimeout(()=>{
+    score=0;
+    currentRound=0;
+    selectedPrimes=[];
+    wrong=false;
+    resetting=false;
+    document.getElementById("score").innerHTML=`⭐ ${score} / 10`;
+    game.classList.remove("resetSpin");
+    overlay.classList.remove("active");
+    loadRound();
+  },1800);
+}
+
+function checkRound(){
+  if(resetting) return;
+  const [start,end]=rounds[currentRound];
+  const primes=[];
+  for(let i=start;i<=end;i++) if(isPrime(i)) primes.push(i);
+  const allCorrect=primes.every(p=>selectedPrimes.includes(p));
+
+  if(allCorrect && !wrong){
+    score++;
+    document.getElementById("score").innerHTML=`⭐ ${score} / 10`;
+    showFeedback("+1 CLEAR","clear");
+    soundClear();
+    screenParticles("#ffe600",55);
+    currentRound++;
+    setTimeout(loadRound,1100);
+  }else{
+    // เวลาหมดแต่กดไม่ครบ หรือมีการผิดพลาด = รีเซ็ตกลับ ROUND 1 ทันที
+    wrong=true;
+    resetting=true;
+    showFeedback("TIME FAIL!","bad");
+    soundFail();
+    shock();
+    setTimeout(triggerStormReset,350);
+  }
+}
+
+function updateTimer(){
+  const t=document.getElementById("timer");
+  t.innerHTML=`⏰ ${time}`;
+  if(time<=3) t.classList.add("danger"); else t.classList.remove("danger");
+}
+
+function endGame(){
+  document.getElementById("gameScreen").style.display="none";
+  document.getElementById("resultScreen").style.display="flex";
+  document.getElementById("playerShow").textContent=`ผู้เล่น: ${playerName}`;
+  document.getElementById("finalScore").innerHTML=`${score} / 10`;
+  let text="";
+  if(score===10){text="👑 PRIME MASTER! จำจำนวนเฉพาะ 1-100 ได้เทพมาก!";screenParticles("#ffe600",100);soundClear();}
+  else if(score>=7){text="⚡ เก่งมาก! ใกล้เป็น Prime Master แล้ว!";screenParticles("#00ffe5",70);}
+  else if(score>=5){text="🔥 ดีมาก! ฝึกอีกนิดจะจำได้แม่นสุดๆ";}
+  else{text="💪 ลองอีกครั้ง แล้วจะเริ่มจำได้อัตโนมัติ!";}
+  document.getElementById("resultText").innerHTML=text;
+}
+</script>
+</body>
+</html>
